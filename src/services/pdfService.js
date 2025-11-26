@@ -3,18 +3,32 @@ const PDFParser = require("pdf2json");
 
 exports.extractPdfText = (filePath) => {
   return new Promise((resolve, reject) => {
-    const parser = new PDFParser();
+    const pdfParser = new PDFParser();
 
-    parser.on("pdfParser_dataError", (err) => reject(err.parserError));
-    parser.on("pdfParser_dataReady", (data) => {
+    pdfParser.on("pdfParser_dataError", (err) => reject(err.parserError));
+    pdfParser.on("pdfParser_dataReady", (pdfData) => {
       let text = "";
-      data.Pages.forEach((page) => {
-        page.Texts.forEach((t) => text += decodeURIComponent(t.R[0].T) + " ");
+
+      pdfData.Pages.forEach((page) => {
+        page.Texts.forEach((t) => {
+          let raw = t.R[0].T;
+          let decoded = raw;
+
+          // Safely decode; if invalid URI, fall back to raw text
+          try {
+            decoded = decodeURIComponent(raw);
+          } catch (_) {
+            decoded = raw; // just use as-is if malformed
+          }
+
+          text += decoded + " ";
+        });
         text += "\n";
       });
+
       resolve(text.trim());
     });
 
-    parser.loadPDF(filePath);
+    pdfParser.loadPDF(filePath);
   });
 };

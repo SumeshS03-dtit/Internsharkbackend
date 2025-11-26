@@ -8,27 +8,29 @@ const groq = new Groq({
 
 exports.analyzeResume = async (req, res) => {
   try {
-    if (!req.file) return res.status(400).json({ success: false, error: "Resume missing" });
+    if (!req.file)
+      return res.status(400).json({ success: false, error: "Resume missing" });
 
     const filePath = req.file.path;
     const fileName = req.file.originalname;
 
-       setTimeout(() => {
+    setTimeout(() => {
       fs.unlink(filePath, (err) => {
         if (!err) {
           console.log(`Auto-deleted: ${filePath}`);
         }
       });
-    }, 3600000); 
+    }, 3600000);
 
     const resumeText = await extractPdfText(filePath);
 
     if (!resumeText || resumeText.length < 30) {
-      return res.status(400).json({ success: false, error: "Unable to extract text from resume" });
-
+      return res
+        .status(400)
+        .json({ success: false, error: "Unable to extract text from resume" });
     }
 
-        const prompt = `
+    const prompt = `
 You are now an **ATS Resume Analyzer System**, a highly strict, enterprise-grade resume scoring engine.  
 You MUST behave like a real ATS scanner used by FAANG-level companies.
 
@@ -104,10 +106,18 @@ Resume text:
 ${resumeText}
 `;
 
- const aiRes = await groq.chat.completions.create({
+    const aiRes = await groq.chat.completions.create({
       model: "meta-llama/llama-4-scout-17b-16e-instruct",
       messages: [
-        { role: "system", content: "RETURN ONLY VALID JSON." },
+        {
+          role: "system",
+          content: `
+YOU MUST RETURN ONLY RAW JSON.
+Response MUST start with '{' and end with '}'. 
+NEVER add text before or after JSON. 
+NEVER use markdown or backticks.
+          `,
+        },
         { role: "user", content: prompt },
       ],
       temperature: 0,
@@ -115,9 +125,9 @@ ${resumeText}
       presence_penalty: 0,
       frequency_penalty: 0,
     });
-const raw = aiRes.choices[0].message.content || "";
+    const raw = aiRes.choices[0].message.content || "";
 
-       const cleaned = raw
+    const cleaned = raw
       .replace(/```json/gi, "")
       .replace(/```/g, "")
       .trim();
@@ -136,9 +146,8 @@ const raw = aiRes.choices[0].message.content || "";
     finalJSON.filename = fileName;
 
     return res.json(finalJSON);
-
   } catch (error) {
-     console.error(error);
+    console.error(error);
     return res.status(500).json({
       success: false,
       error: error.message,
