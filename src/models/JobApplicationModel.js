@@ -9,7 +9,9 @@ status: {
 type: String,
 enum: ["Applied", "Shortlisted", "Rejected", "Selected"],
 default: "Applied",
-}
+},
+selectedAt: { type: Date },
+currentWeek: { type: Number, default: 0 }
 },
 { timestamps: true }
 );

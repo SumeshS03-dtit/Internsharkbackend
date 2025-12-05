@@ -1,5 +1,5 @@
 const express = require("express");
-const { getStudentById,registerStudent,updateStudentById, getStudents } = require("../controllers/studentregistercontroller");
+const { getStudentById,registerStudent,updateStudentById, getStudents,checkStudentRecruiterExistence } = require("../controllers/studentregistercontroller");
 const { studauth } = require("../middlewares/studentprotect");
 const { recAuth } = require("../middlewares/recruiterprotect")
 const upload = require("../middlewares/upload");
@@ -38,6 +38,11 @@ router.put(
 //get all registered students detail
 router.get(
   "/getallstudentdetail",recAuth,getStudents
-)
+);
+
+router.post(
+  "/checkExistence",
+  checkStudentRecruiterExistence
+);
 
 module.exports = router;

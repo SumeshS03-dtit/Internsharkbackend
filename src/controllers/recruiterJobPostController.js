@@ -1,6 +1,7 @@
 const Job = require("../models/jobPostModel");
 const Recruiter = require("../models/recruiterRegister");
 const JobApplication = require("../models/JobApplicationModel");
+const CoursePdf = require("../models/coursePdfModel");
 
 //post the new job
 const recruiterJobPost = async (req, res) => {
@@ -13,6 +14,7 @@ const recruiterJobPost = async (req, res) => {
       companywebsite,
       title,
       aboutinternship,
+      coursePdf,
     } = req.body;
 
     // 1️⃣ Find recruiter
@@ -22,6 +24,11 @@ const recruiterJobPost = async (req, res) => {
     if (!recruiter) {
       return res.status(404).json({ message: "Recruiter not found" });
     }
+   const coursePdfDoc = await CoursePdf.findById(coursePdf);
+
+if (!coursePdfDoc) {
+  return res.status(404).json({ message: "Course PDF not found" });
+}
 
     // 2️⃣ Create job with recruiter’s industry
     const job = new Job({
@@ -45,6 +52,10 @@ const recruiterJobPost = async (req, res) => {
       internshipstipend: req.body.internshipstipend,
       recruiter: recruiter._id,
       industry: recruiter.reccompanyindustrytype, // ✅ Auto-linked
+      coursePdf: coursePdfDoc.coursePdf,
+      coursePdfId: coursePdfDoc._id,
+      // coursePdf: coursePdfDoc.coursePdf   // ✔ send final PDF links array
+      // coursePdf: files?.coursePdf ? files.coursePdf.map(file => file.path) : [], // array of file URLs
     });
 
     // 3️⃣ Save job

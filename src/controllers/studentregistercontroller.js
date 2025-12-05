@@ -250,9 +250,74 @@ const updateStudentById = async (req, res) => {
   }
 };
 
+
+//check the student and recruiter email and mobile number already exist or not
+const checkStudentRecruiterExistence = async (req, res) => {
+  try {
+    const { email, mobileNo } = req.body;
+
+    const emailExistsInStudents = await Student.findOne({ studemail: email });
+    const emailExistsInRecruiters = await recruiter.findOne({ recemail: email });
+
+    const mobileExistsInStudents = await Student.findOne({ studmobileno: mobileNo });
+    const mobileExistsInRecruiters = await recruiter.findOne({
+      $or: [
+        { recmobileno: mobileNo },
+        { recsecondarymobileno: mobileNo },
+      ],
+    });
+
+    // 🔥 Priority mobile validation
+    if (mobileExistsInStudents) {
+      return res.status(400).json({
+        success: false,
+        message: "Mobile number already registered by Student",
+        registeredBy: "Student",
+      });
+    }
+
+    if (mobileExistsInRecruiters) {
+      return res.status(400).json({
+        success: false,
+        message: "Mobile number already registered by Recruiter",
+        registeredBy: "Recruiter",
+      });
+    }
+
+    // 🔥 Email validation
+    if (emailExistsInStudents) {
+      return res.status(400).json({
+        success: false,
+        message: "Email already registered by Student",
+        registeredBy: "Student",
+      });
+    }
+
+    if (emailExistsInRecruiters) {
+      return res.status(400).json({
+        success: false,
+        message: "Email already registered by Recruiter",
+        registeredBy: "Recruiter",
+      });
+    }
+
+    // ✔ Available (email & mobile are not used anywhere)
+    return res.json({
+      success: true,
+      message: "Email and mobile are available for registration",
+    });
+
+  } catch (error) {
+    res.status(500).json({ success: false, message: "Server Error", error: error.message });
+  }
+};
+
+
 module.exports = {
   registerStudent,
   getStudents,
   getStudentById,
   updateStudentById,
+  checkStudentRecruiterExistence,
+
 };

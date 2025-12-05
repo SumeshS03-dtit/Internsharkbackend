@@ -36,6 +36,21 @@ const jobSchema = new mongoose.Schema(
       ref: "Industry",
       required: true,
     },
+    // coursePdf: { 
+    //   type: [String],
+    //   default: [],
+    //   required: true,
+
+    // }, // array of file URLs
+    coursePdf: {
+      type: [String],
+      required: true,
+    },
+  coursePdfId: {
+  type: mongoose.Schema.Types.ObjectId,
+  ref: "CoursePdf",
+  required: true,
+},
   },
   { timestamps: true }
 );

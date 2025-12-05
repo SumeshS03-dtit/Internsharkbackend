@@ -185,6 +185,20 @@ const updateApplicationStatus = async (req, res) => {
 
     const oldStatus = application.status;
     application.status = status; // update
+    // ⬇ When student gets selected
+    // if (status === "Selected" && oldStatus !== "Selected") {
+    //   application.selectedAt = new Date();  // exact time
+    //   application.currentWeek = 1;          // start Week 1
+    // }
+
+     // ⬇ Auto calculate current week every time status is updated
+    // if (application.status === "Selected" && application.selectedAt) {
+    //   const weeksPassed = Math.floor(
+    //     (Date.now() - application.selectedAt) / (7 * 24 * 60 * 60 * 1000)
+    //   ) + 1;
+    //   application.currentWeek = weeksPassed;
+    // }
+
     await application.save();
 
     // 3️⃣ Send email notification to student if status changed
