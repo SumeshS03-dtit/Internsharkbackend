@@ -235,6 +235,17 @@ const updateStudentById = async (req, res) => {
     student.studentcoverletter =
       files?.studentcoverletter?.[0]?.path || student.studentcoverletter;
     student.isEmailVerified = true;
+    
+    // ✅ Updated logic — only replace if new files uploaded
+    // studentAdhar (multiple)
+    if (files?.studentAdhar?.length) {
+      student.studentAdhar = files.studentAdhar.map((f) => f.path);
+    }
+
+    // studentId (multiple)
+    if (files?.studentId?.length) {
+      student.studentId = files.studentId.map((f) => f.path);
+    }
 
     // 3️⃣ Save changes
     await student.save();
@@ -313,11 +324,52 @@ const checkStudentRecruiterExistence = async (req, res) => {
 };
 
 
+//register student by only name and verifyied mobile number
+const registerStudentMinimal = async (req, res) => {
+  try {
+    const { studname, studmobileno } = req.body;
+    // 1️⃣ Check if mobile already exists
+    const existingStudent = await Student.findOne({ studmobileno });
+    if (existingStudent) {
+      return res
+        .status(400)
+        .json({ message: "User already registered with this mobile number" });
+    }
+
+    // 2️⃣ Create new student
+    const student = new Student({
+      studname,
+      studmobileno,
+    });
+    const savedStudent = await student.save();
+     // 3️⃣ Generate JWT token
+    const studtoken = generateToken(savedStudent._id);
+    res.status(201).json({
+      message: "Student registered successfully",
+      student: {
+        id: savedStudent._id,
+        studname: savedStudent.studname,
+        studmobileno: savedStudent.studmobileno,
+      },
+      studtoken,
+    });
+  } catch (error) {
+    console.error("=== Registration Error ===", error);
+    res.status(500).json({
+      message: "Server Error",
+      error: error.message,
+    });
+  }
+};
+
+
+
 module.exports = {
   registerStudent,
   getStudents,
   getStudentById,
   updateStudentById,
   checkStudentRecruiterExistence,
+  registerStudentMinimal,
 
 };

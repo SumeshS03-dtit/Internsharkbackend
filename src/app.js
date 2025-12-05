@@ -17,6 +17,7 @@ const collegeRoutes = require("./routes/collegeRoute");
 const resumeRoutes = require("./routes/resumeRoute");
 const syllabusRoutes = require("./routes/syllabusRoute");
 const syllabusRoutesText = require("./routes/syllabusRoutesForText");
+const studentOtpVerifyRoute = require("./routes/studentOtpVerifyRoute");
 
 dotenv.config(); // load .env variables
 
@@ -107,6 +108,7 @@ app.use("/api/contact", contactRoutes); // contact form routes
 app.use("/api", collegeRoutes); // college routes
 app.use("/api/resume", resumeRoutes); // resume analysis routes
 app.use("/api/syllabustext", syllabusRoutesText); // syllabus generation routes for text
+app.use("/api/student-otp", studentOtpVerifyRoute); // student OTP verify routes
 
 
 // Test Route
